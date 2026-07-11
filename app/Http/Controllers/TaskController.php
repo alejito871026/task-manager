@@ -37,6 +37,11 @@ class TaskController extends Controller
         return view('tasks.create', compact('categorias'));
     }
 
+    public function show(Task $task)
+    {
+        return redirect()->route('tasks.edit', $task->id);
+    }
+
     public function store(Request $request)
     {
         $request->validate([
