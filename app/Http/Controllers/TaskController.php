@@ -46,7 +46,7 @@ class TaskController extends Controller
     public function store(Request $request): RedirectResponse
     {
         $validated = $request->validate([
-            'titulo' => 'required|string|max:150|unique:tasks,titulo',
+            'titulo' => 'required|string|max:150',
             'descripcion' => 'nullable|string',
             'fecha_limite' => 'nullable|date|after:today',
             'category_id' => 'required|exists:categories,id',
