@@ -6,16 +6,20 @@ use App\Models\Category;
 use App\Models\Task;
 use App\Models\User;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Hash;
 
 class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
-        $user = User::factory()->create([
-            'name' => 'Admin Docente',
-            'email' => 'admin@ejemplo.com',
-            'rol' => 'admin',
-        ]);
+        $user = User::updateOrCreate(
+            ['email' => 'admin@ejemplo.com'],
+            [
+                'name' => 'Admin Docente',
+                'password' => Hash::make('password'),
+                'rol' => 'admin',
+            ],
+        );
 
         $categorias = Category::factory(10)->create();
 

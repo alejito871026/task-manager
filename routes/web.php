@@ -10,7 +10,7 @@ Route::get('/', function () {
 
 Route::resource('tasks', TaskController::class)->except(['create', 'store'])->names('tasks');
 
-Route::middleware('rol:admin')->group(function (): void {
+Route::middleware(['auth', 'rol:admin'])->group(function (): void {
     Route::get('/tasks/create', [TaskController::class, 'create'])->name('tasks.create');
     Route::post('/tasks', [TaskController::class, 'store'])->name('tasks.store');
 });

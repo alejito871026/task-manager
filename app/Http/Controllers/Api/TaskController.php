@@ -7,7 +7,7 @@ use App\Http\Resources\TaskResource;
 use App\Models\Task;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 
 class TaskController extends Controller
 {
@@ -27,14 +27,18 @@ class TaskController extends Controller
             'category_id' => 'required|exists:categories,id',
         ]);
 
-        $task = Task::create([
-            'titulo' => $validated['titulo'],
-            'descripcion' => $validated['descripcion'] ?? null,
-            'fecha_limite' => $validated['fecha_limite'] ?? null,
-            'category_id' => $validated['category_id'],
-            'user_id' => Auth::id(),
-            'estado' => 'pendiente',
-        ]);
+        $apiUser = auth('api')->user();
+
+        $task = DB::transaction(function () use ($validated, $apiUser): Task {
+            return Task::create([
+                'titulo' => $validated['titulo'],
+                'descripcion' => $validated['descripcion'] ?? null,
+                'fecha_limite' => $validated['fecha_limite'] ?? null,
+                'category_id' => $validated['category_id'],
+                'user_id' => $apiUser?->id,
+                'estado' => 'pendiente',
+            ]);
+        });
 
         return response()->json(new TaskResource($task->load(['category', 'user'])), 201);
     }
@@ -58,6 +62,13 @@ class TaskController extends Controller
             'estado' => 'sometimes|in:pendiente,en_progreso,completada',
         ]);
 
+        $user = auth('api')->user();
+        $isAdmin = $user && $user->rol === 'admin';
+
+        if (! $isAdmin && $user?->id !== $task->user_id) {
+            return response()->json(['error' => 'No autorizado'], 403);
+        }
+
         $task->update($validated);
 
         return response()->json(new TaskResource($task->fresh()->load(['category', 'user'])), 200);
@@ -66,6 +77,13 @@ class TaskController extends Controller
     public function destroy(string $id): JsonResponse
     {
         $task = Task::findOrFail($id);
+
+        $user = auth('api')->user();
+        $isAdmin = $user && $user->rol === 'admin';
+
+        if (! $isAdmin && $user?->id !== $task->user_id) {
+            return response()->json(['error' => 'No autorizado'], 403);
+        }
 
         $task->delete();
 
