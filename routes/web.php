@@ -8,7 +8,7 @@ Route::get('/', function () {
     return redirect()->route('tasks.index');
 });
 
-Route::middleware(['auth', 'rol:admin'])->group(function (): void {
+Route::middleware(['rol:admin'])->group(function (): void {
     Route::get('/tasks/create', [TaskController::class, 'create'])->name('tasks.create');
     Route::post('/tasks', [TaskController::class, 'store'])->name('tasks.store');
 });
